@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: mimic-backend
+    restart: always
+    volumes:
+      - mimic_data:/usr/src/app/data
+    environment:
+      - NODE_ENV=production
+      - MIMIC_DB_PATH=/usr/src/app/data/mimic.db
+    # Port 3000 is internal to the docker network, accessed via Nginx
+
+  frontend:
+    build: ./frontend
+    container_name: mimic-frontend
+    restart: always
+    depends_on:
+      - backend
+
+  proxy:
+    image: nginx:1.25.3-alpine
+    container_name: mimic-proxy
+    restart: always
+    ports:
+      - "4000:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - backend
+      - frontend
+
+volumes:
+  mimic_data:
